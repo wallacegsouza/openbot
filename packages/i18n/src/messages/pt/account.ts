@@ -67,6 +67,7 @@ export const messages = {
   "account.login.signedInTitle": "Você está conectado",
   "account.login.checkInboxTitle": "Verifique sua caixa de entrada",
   "account.login.signInTitle": "Entrar no OpenBot",
+  "account.login.continueWithoutAccount": "Continuar sem conta",
   "account.login.connectingDescription": "Iniciando o serviço de contas. Isso costuma levar um instante.",
   "account.login.unavailableDescription": "O OpenBot não consegue acessar o serviço de contas agora.",
   "account.login.signInDescription":

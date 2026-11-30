@@ -141,6 +141,10 @@ async function scenario(
   let refreshes = 0;
   let receiptAttempts = 0;
   class ReceiptAuth extends CentralAuthManager {
+    override requestPublic<T>(path: string, decode: (value: unknown) => T) {
+      return this.requestAuthorized(path, { method: "GET" }, decode);
+    }
+
     override requestAuthorized<T>(
       path: string,
       init: RequestInit,

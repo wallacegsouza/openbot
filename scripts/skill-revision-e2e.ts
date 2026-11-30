@@ -87,7 +87,12 @@ async function main(): Promise<void> {
   const library = new LocalSkillLibrary(join(base, "library"), () => agents);
   const network = () => Effect.die(new Error("A local skill must not use the marketplace."));
   const service = new SkillMarketplaceService(
-    { requestAuthorized: network, downloadAuthorized: network, resolveApiUrl: (value) => value },
+    {
+      requestPublic: network,
+      requestAuthorized: network,
+      downloadAuthorized: network,
+      resolveApiUrl: (value) => value,
+    },
     () => agents,
     () => Effect.void,
     library,

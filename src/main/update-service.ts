@@ -20,7 +20,6 @@ import type { HostUpdateState } from "../../packages/contracts/src/host-manager"
 import { causeHelpers } from "../backend/effect-boundary";
 import { writeUpdateHandover, writeUpdateInstallRecord } from "./update-install-guard";
 import type { OpenBotSiblingInstance, SiblingScanFailed } from "./update-sibling-instances";
-import { verifyWindowsUpdateSignature } from "./windows-update-signature";
 
 const logger = createOpenBotLogger("update");
 
@@ -63,21 +62,8 @@ export function createDisabledUpdateAdapter(): UpdateAdapter {
   };
 }
 
-export async function loadElectronUpdater(): Promise<UpdateAdapter | null> {
-  try {
-    const updaterModule = await import("electron-updater");
-    const adapter = updaterModule.autoUpdater ?? updaterModule.default?.autoUpdater ?? updaterModule.default;
-    const NsisUpdater = updaterModule.NsisUpdater ?? updaterModule.default?.NsisUpdater;
-    if (NsisUpdater && adapter instanceof NsisUpdater) {
-      adapter.verifyUpdateCodeSignature = (publisherNames, file) =>
-        Effect.runPromise(verifyWindowsUpdateSignature(publisherNames, file));
-    }
-    if (adapter) return adapter;
-    logger.warn("OpenBot updates are disabled: electron-updater did not export autoUpdater");
-  } catch {
-    logger.warn("OpenBot updates are disabled: electron-updater failed to load");
-  }
-  return null;
+export function loadElectronUpdater(): Promise<UpdateAdapter | null> {
+  return Promise.resolve(null);
 }
 
 export function electronUpdaterCacheDirectory(): string {

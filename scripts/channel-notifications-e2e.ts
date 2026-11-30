@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
   type AgentEvent,
+  type CentralAuthUser,
   type ChannelBrowser,
   type ChannelMessage,
   type ChannelTask,
@@ -58,6 +59,7 @@ const APP_VERSION = "0.0.0-e2e";
 const STEP_DEADLINE_MS = 30_000;
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const english = translateFor("en");
+let localAccount: CentralAuthUser | null = null;
 
 interface RecordedNotification {
   title: string;
@@ -412,6 +414,7 @@ try {
         browser: teamBrowser,
         channels: agents.channels,
         getSignedInUser: () => {
+          if (localAccount) return structuredClone(localAccount);
           throw new Error("Signed out.");
         },
         redeemCentralTicket: () => Effect.succeed(null),
@@ -440,6 +443,44 @@ try {
     ({ agent, channel, threadId }) => ({ agent, channel, threadId }),
   );
   const { agent, channel, threadId, host } = setup;
+  await step("Local chats keep their messages and read cursor without an OpenBot account", async () => {
+    const messageId = randomUUID();
+    const localThreadId = await runCauseEffect(agentStore.ensureThreadId(agent.id));
+    agentStore.database.appendConversationMessage({
+      agentId: agent.id,
+      threadId: localThreadId,
+      activeTurnId: null,
+      message: {
+        id: messageId,
+        author: "agent",
+        source: "agent",
+        text: "Saved local reply.",
+        createdAt: new Date().toISOString(),
+        status: "completed",
+      },
+      eventType: "message.completed",
+    });
+    const page = await runCauseEffect(host.readAgentConversationPage(agent.id));
+    assert.equal(page.messages.at(-1)?.id, messageId);
+    const marked = await runCauseEffect(
+      host.markAgentConversationRead({ agentId: agent.id, throughMessageId: messageId }),
+    );
+    assert.equal(marked.throughMessageId, messageId);
+    try {
+      localAccount = { id: randomUUID(), email: "local-reader@example.com", name: null, avatarUrl: null };
+      const signedIn = await runCauseEffect(host.readAgentConversationPage(agent.id));
+      assert.deepEqual(signedIn.messages, page.messages);
+      assert.equal(signedIn.readState?.throughMessageId, messageId);
+      assert.equal(signedIn.readState?.unreadCount, 0);
+      const reads = host.listAgentConversationReads();
+      assert.equal(reads[agent.id]?.throughMessageId, messageId);
+    } finally {
+      localAccount = null;
+    }
+    const signedOut = await runCauseEffect(host.readAgentConversationPage(agent.id));
+    assert.equal(signedOut.readState?.throughMessageId, messageId);
+    return { agentId: agent.id, messageId, cursorPreservedOnSignInAndSignOut: true };
+  });
   const channels = agents?.channels;
   assert.ok(channels);
   const forwarders = createRendererForwarders({

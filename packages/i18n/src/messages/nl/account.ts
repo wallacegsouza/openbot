@@ -67,6 +67,7 @@ export const messages = {
   "account.login.signedInTitle": "Je bent ingelogd",
   "account.login.checkInboxTitle": "Controleer je inbox",
   "account.login.signInTitle": "Inloggen bij OpenBot",
+  "account.login.continueWithoutAccount": "Doorgaan zonder account",
   "account.login.connectingDescription": "De accountdienst wordt gestart. Dit duurt meestal even.",
   "account.login.unavailableDescription": "OpenBot kan de accountdienst nu niet bereiken.",
   "account.login.signInDescription":

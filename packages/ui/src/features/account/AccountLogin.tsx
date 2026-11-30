@@ -28,6 +28,7 @@ interface AccountLoginProps {
   inviteField?: boolean;
   initialInviteCode?: string | undefined;
   revealed?: boolean;
+  onContinueWithoutAccount?: () => void;
 }
 
 type PendingAction = "retry" | "send" | "check" | "verify" | "resend" | "reset" | "company";
@@ -748,6 +749,16 @@ export function AccountLogin(props: AccountLoginProps) {
                 </Show>
               </div>
             </Show>
+          </Show>
+          <Show when={props.onContinueWithoutAccount && !verified()}>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={pendingAction() !== null}
+              onClick={() => props.onContinueWithoutAccount?.()}
+            >
+              {t("account.login.continueWithoutAccount")}
+            </Button>
           </Show>
         </section>
       </div>

@@ -92,7 +92,8 @@ export interface SettingsModalProps {
   onRestartWhenIdle?: () => Promise<void>;
   onCancelIdleRestart?: () => Promise<void>;
   onRestartNow?: () => Promise<void>;
-  account: CentralAuthUser;
+  account: CentralAuthUser | null;
+  onSignIn?: () => void;
   onUpdateAccountName: (name: string) => Promise<void>;
   onUpdateAccountAvatar: (image: AvatarImageInput | null) => Promise<void>;
   onSetChatColor: (color: AvatarColor | null) => Promise<void>;
@@ -139,39 +140,41 @@ export function SettingsModal(props: SettingsModalProps) {
     untrack(() => (props.initialTab === "hosted-servers" ? "billing" : props.initialTab)) ?? "general",
   );
   let modalElement: HTMLElement | undefined;
-  const profile = createSettingsProfileStore(props, () => activeTab() === "profile");
-  const profileActivity = createProfileActivityStore(
-    () => props.open && activeTab() === "profile",
-    (stats) => renderProfileShareImage(props.account, stats),
+  const mobileConnect = createSettingsMobileConnectStore(
+    props,
+    () => props.account !== null && activeTab() === "mobile-connect",
   );
-  const mobileConnect = createSettingsMobileConnectStore(props, () => activeTab() === "mobile-connect");
   const updates = createSettingsUpdatesStore(props);
   const billing = createBillingStore(
     () => props.billingApi,
-    () => props.open && activeTab() === "billing",
+    () => props.open && props.account !== null && activeTab() === "billing",
   );
   const referral = createReferralStore(
     () => props.referralApi,
-    () => props.open && activeTab() === "referral",
+    () => props.open && props.account !== null && activeTab() === "referral",
   );
   const license = createLicenseStore(
     () => props.licenseApi,
-    () => props.open && activeTab() === "billing",
+    () => props.open && props.account !== null && activeTab() === "billing",
     trackLicenseEvent,
   );
   const credits = createCreditsStore(
     () => props.creditsApi,
-    () => props.open && activeTab() === "billing",
+    () => props.open && props.account !== null && activeTab() === "billing",
     (state) => props.onCreditsChange?.(state),
     { activity: true },
   );
   createEffect(
     () => props.creditsChanges ?? 0,
     (changes) => {
-      if (changes > 0 && untrack(() => props.open && activeTab() === "billing")) void credits.load();
+      if (changes > 0 && untrack(() => props.open && props.account !== null && activeTab() === "billing"))
+        void credits.load();
     },
   );
-  const hostedServers = createSettingsHostedServersStore(props, () => activeTab() === "billing");
+  const hostedServers = createSettingsHostedServersStore(
+    props,
+    () => props.account !== null && activeTab() === "billing",
+  );
   const voice = createSettingsVoiceStore(() => props.open && activeTab() === "voice");
   const notificationLevels = createNotificationLevelsStore({
     visible: () => props.open && activeTab() === "notifications",
@@ -261,6 +264,12 @@ export function SettingsModal(props: SettingsModalProps) {
     </Show>
   );
 
+  const accountSignIn = () => (
+    <Button type="button" variant="outline" onClick={() => props.onSignIn?.()}>
+      {i18n.t("account.login.signInTitle")}
+    </Button>
+  );
+
   function updateSetting<Key extends keyof GeneralSettingsValue>(key: Key, value: GeneralSettingsValue[Key]): void {
     props.onValueChange({ ...props.value, [key]: value });
   }
@@ -312,8 +321,8 @@ export function SettingsModal(props: SettingsModalProps) {
             onUpdateSetting={updateSetting}
             onUpdateSettings={updateSettings}
             selectMount={modalElement}
-            chatColor={props.account.chatColor ?? null}
-            onSetChatColor={props.onSetChatColor}
+            chatColor={props.account?.chatColor ?? null}
+            onSetChatColor={props.account ? props.onSetChatColor : undefined}
           />
         </Tabs.Content>
 
@@ -327,8 +336,8 @@ export function SettingsModal(props: SettingsModalProps) {
             onUpdateSetting={updateSetting}
             onUpdateSettings={updateSettings}
             selectMount={modalElement}
-            chatColor={props.account.chatColor ?? null}
-            onSetChatColor={props.onSetChatColor}
+            chatColor={props.account?.chatColor ?? null}
+            onSetChatColor={props.account ? props.onSetChatColor : undefined}
           />
         </Tabs.Content>
 
@@ -342,8 +351,8 @@ export function SettingsModal(props: SettingsModalProps) {
             onUpdateSetting={updateSetting}
             onUpdateSettings={updateSettings}
             selectMount={modalElement}
-            chatColor={props.account.chatColor ?? null}
-            onSetChatColor={props.onSetChatColor}
+            chatColor={props.account?.chatColor ?? null}
+            onSetChatColor={props.account ? props.onSetChatColor : undefined}
           />
         </Tabs.Content>
 
@@ -413,59 +422,65 @@ export function SettingsModal(props: SettingsModalProps) {
           <ComputerUseSetup variant="settings" />
         </Tabs.Content>
 
-        <Tabs.Content value="profile" class="settings-modal-tab-panel profile-panel" data-tab="profile">
-          <SettingsProfileTab
-            store={profile}
-            account={props.account}
-            activity={profileActivity}
-            canListSessions={Boolean(props.onListAccountSessions)}
-            canRevokeSession={Boolean(props.onRevokeAccountSession)}
-            onSignOut={props.onSignOut}
-          />
-        </Tabs.Content>
+        <Show
+          when={props.account}
+          fallback={
+            <Tabs.Content value="profile" class="settings-modal-tab-panel profile-panel" data-tab="profile">
+              {accountSignIn()}
+            </Tabs.Content>
+          }
+        >
+          {(account) => <AccountProfileSettings {...props} account={account()} active={activeTab() === "profile"} />}
+        </Show>
 
         <Tabs.Content value="billing" class="settings-modal-tab-panel" data-tab="billing">
-          <BillingPanel
-            store={billing}
-            available={Boolean(props.billingApi)}
-            hostedServers={hostedServers}
-            onAddServer={hostedServers.state.available ? props.onAddHostedServer : undefined}
-            license={
-              <LicenseSection
-                store={license}
-                onManagePayment={() => void billing.openPortal({ flow: "manage" })}
-                onContactUs={licenseContactUs(props.onContactUs)}
-                billingDetails={props.billingApi}
-              />
-            }
-            credits={
-              <Show when={props.onBuyCredits}>
-                {(onBuy) => (
-                  <>
-                    <CreditsSection store={credits} onBuy={(serverId) => onBuy()(serverId)} />
-                    <CreditActivitySection store={credits} />
-                  </>
-                )}
-              </Show>
-            }
-          />
+          <Show when={props.account} fallback={accountSignIn()}>
+            <BillingPanel
+              store={billing}
+              available={Boolean(props.billingApi)}
+              hostedServers={hostedServers}
+              onAddServer={hostedServers.state.available ? props.onAddHostedServer : undefined}
+              license={
+                <LicenseSection
+                  store={license}
+                  onManagePayment={() => void billing.openPortal({ flow: "manage" })}
+                  onContactUs={licenseContactUs(props.onContactUs)}
+                  billingDetails={props.billingApi}
+                />
+              }
+              credits={
+                <Show when={props.onBuyCredits}>
+                  {(onBuy) => (
+                    <>
+                      <CreditsSection store={credits} onBuy={(serverId) => onBuy()(serverId)} />
+                      <CreditActivitySection store={credits} />
+                    </>
+                  )}
+                </Show>
+              }
+            />
+          </Show>
         </Tabs.Content>
 
         <Tabs.Content value="referral" class="settings-modal-tab-panel" data-tab="referral">
-          <ReferralPanel store={referral} available={props.referralApi !== undefined} />
+          <Show when={props.account} fallback={accountSignIn()}>
+            <ReferralPanel store={referral} available={props.referralApi !== undefined} />
+          </Show>
         </Tabs.Content>
 
         <Tabs.Content value="mobile-connect" class="settings-modal-tab-panel" data-tab="mobile-connect">
-          <SettingsMobileConnectTab
-            store={mobileConnect}
-            canCreateTicket={Boolean(props.onCreateMobileConnect)}
-            canCancelTicket={Boolean(props.onCancelMobileConnect)}
-            canManageLink={Boolean(props.onCreateMobileConnectLink && props.onRevokeMobileConnectLink)}
-            canRevokeDevice={Boolean(props.onRevokeMobileConnectedDevice)}
-            canSetRoute={Boolean(props.onSetRemoteNetworkRoute)}
-            installRequest={props.open ? props.mobileInstallRequest : null}
-            onInstallRequestHandled={props.onMobileInstallRequestHandled}
-          />
+          <Show when={props.account} fallback={accountSignIn()}>
+            <SettingsMobileConnectTab
+              store={mobileConnect}
+              canCreateTicket={Boolean(props.onCreateMobileConnect)}
+              canCancelTicket={Boolean(props.onCancelMobileConnect)}
+              canManageLink={Boolean(props.onCreateMobileConnectLink && props.onRevokeMobileConnectLink)}
+              canRevokeDevice={Boolean(props.onRevokeMobileConnectedDevice)}
+              canSetRoute={Boolean(props.onSetRemoteNetworkRoute)}
+              installRequest={props.open ? props.mobileInstallRequest : null}
+              onInstallRequestHandled={props.onMobileInstallRequestHandled}
+            />
+          </Show>
         </Tabs.Content>
 
         <Tabs.Content value="updates" class="settings-modal-tab-panel" data-tab="updates">
@@ -480,5 +495,25 @@ export function SettingsModal(props: SettingsModalProps) {
         </Tabs.Content>
       </SettingsDialogShell>
     </Tabs.Root>
+  );
+}
+
+function AccountProfileSettings(props: SettingsModalProps & { account: CentralAuthUser; active: boolean }) {
+  const profile = createSettingsProfileStore(props, () => props.active);
+  const activity = createProfileActivityStore(
+    () => props.open && props.active,
+    (stats) => renderProfileShareImage(props.account, stats),
+  );
+  return (
+    <Tabs.Content value="profile" class="settings-modal-tab-panel profile-panel" data-tab="profile">
+      <SettingsProfileTab
+        store={profile}
+        account={props.account}
+        activity={activity}
+        canListSessions={Boolean(props.onListAccountSessions)}
+        canRevokeSession={Boolean(props.onRevokeAccountSession)}
+        onSignOut={props.onSignOut}
+      />
+    </Tabs.Content>
   );
 }

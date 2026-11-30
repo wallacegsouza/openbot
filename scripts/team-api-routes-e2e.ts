@@ -2800,6 +2800,7 @@ mkdirSync(join(adaSkills, "settlement-economy"), { recursive: true });
 writeFileSync(join(adaSkills, "settlement-economy", "SKILL.md"), "\uFEFF# Settle\r\n");
 const chatSkills = new SkillMarketplaceService(
   {
+    requestPublic: () => Effect.die("Not used."),
     requestAuthorized: () => Effect.die("Not used."),
     downloadAuthorized: () => Effect.die("Not used."),
     resolveApiUrl: () => "",

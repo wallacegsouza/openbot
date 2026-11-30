@@ -67,6 +67,7 @@ export const messages = {
   "account.login.signedInTitle": "התחברת בהצלחה",
   "account.login.checkInboxTitle": "יש לבדוק את תיבת הדואר",
   "account.login.signInTitle": "התחברות ל-OpenBot",
+  "account.login.continueWithoutAccount": "המשך ללא חשבון",
   "account.login.connectingDescription": "שירות החשבון מופעל. בדרך כלל זה לוקח רגע.",
   "account.login.unavailableDescription": "OpenBot לא מצליח להגיע לשירות החשבון כרגע.",
   "account.login.signInDescription": "אפשר להתחבר או ליצור חשבון באמצעות כתובת האימייל. נשלח אליך קוד חד-פעמי.",

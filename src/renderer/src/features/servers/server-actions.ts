@@ -5,6 +5,7 @@ import type { HiddenServer } from "@openbot/ui/features/servers/ServerRail";
 import { useText } from "@openbot/ui/text";
 import { actionToast } from "../../action-toast";
 import { usePlatform } from "../../platform";
+import { useAuth } from "../account/account-context";
 import { useSettings } from "../settings/settings-context";
 import { openServerPlanCheckout } from "./ServerPlanReminder";
 import { serverSupportsCapability } from "./server-capabilities";
@@ -19,6 +20,7 @@ export function renewServerPlan(serverId: string): Promise<void> {
 
 export function useServerActions() {
   const platform = usePlatform();
+  const auth = useAuth();
   const { t, errorMessage } = useText();
   const {
     servers,
@@ -86,6 +88,10 @@ export function useServerActions() {
 
   function add(): void {
     if (platform.landingPreview) return;
+    if (!auth.signedInAccount()) {
+      auth.openAccountLogin();
+      return;
+    }
     if (hostedServersAvailable()) setAddServerOpen(true, "server_rail");
     else setJoinServerOpen(true);
     void refreshHostedServersAvailable();
@@ -94,13 +100,13 @@ export function useServerActions() {
   const createLocal = platform.landingPreview ? undefined : () => setCreateLocalServerOpen(true);
 
   function addMenuCreateLocal(): (() => void) | undefined {
-    return hostedServersAvailable() ? undefined : createLocal;
+    return !auth.signedInAccount() || hostedServersAvailable() ? undefined : createLocal;
   }
 
   const installServer = platform.landingPreview ? undefined : () => setInstallServerOpen(true);
 
   function addMenuInstallServer(): (() => void) | undefined {
-    return hostedServersAvailable() ? undefined : installServer;
+    return !auth.signedInAccount() || hostedServersAvailable() ? undefined : installServer;
   }
 
   function hideFailed(server: ServerSummary, hidden: boolean, error: unknown): void {

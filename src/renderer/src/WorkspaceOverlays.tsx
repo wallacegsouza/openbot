@@ -97,7 +97,7 @@ import {
 } from "./WorkspaceOverlayViews";
 
 interface AccountProps {
-  account: () => CentralAuthUser;
+  account: () => CentralAuthUser | null;
 }
 
 export function WorkspaceOverlays(props: AccountProps) {
@@ -110,7 +110,7 @@ export function WorkspaceOverlays(props: AccountProps) {
   return (
     <>
       <SharedAgentInstall />
-      <JoinServer account={props.account} />
+      <Show when={props.account()}>{(account) => <JoinServer account={account} />}</Show>
       <AddServer />
       <CreateLocalServer />
       <InstallServer />
@@ -262,7 +262,7 @@ function JoinServer(props: AccountProps) {
     <JoinServerOverlay
       open={joinServerOpen()}
       inviteUrl={setup.pendingInviteUrl()}
-      accountEmail={props.account().email}
+      accountEmail={props.account()?.email ?? ""}
       onClose={() => {
         setJoinServerOpen(false);
         setup.setPendingInviteUrl("");
@@ -403,6 +403,7 @@ function HostedUpsell(props: AccountProps) {
   function canOfferHostedServer(): boolean {
     return (
       !platform.landingPreview &&
+      props.account() !== null &&
       hostedServersAvailable() &&
       hostedServersLoaded() &&
       hostedServerIds().size === 0 &&
@@ -426,7 +427,7 @@ function HostedUpsell(props: AccountProps) {
   }
   return (
     <HostedServerUpsell
-      accountId={props.account().id}
+      accountId={props.account()?.id ?? null}
       canOffer={canOfferHostedServer()}
       serverId={upsellServerId()}
       activeHostRoutineIds={localActiveRoutineIds}
@@ -1073,6 +1074,7 @@ function AppSettings(props: AccountProps) {
         onCancelIdleRestart={updates.cancelIdleRestart}
         onRestartNow={updates.restartNow}
         account={props.account()}
+        onSignIn={auth.openAccountLogin}
         onUpdateAccountName={auth.updateAccountName}
         onUpdateAccountAvatar={auth.updateAccountAvatar}
         onSetChatColor={auth.setChatColor}

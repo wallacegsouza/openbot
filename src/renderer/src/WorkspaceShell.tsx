@@ -57,7 +57,7 @@ import { WorkspaceFrame } from "./WorkspaceFrame";
 import { WorkspaceOverlays } from "./WorkspaceOverlays";
 
 export function WorkspaceShell(props: {
-  account: () => CentralAuthUser;
+  account: () => CentralAuthUser | null;
   behindSplash?: () => boolean;
   onStartupReady?: () => void;
 }) {

@@ -67,6 +67,7 @@ export const messages = {
   "account.login.signedInTitle": "로그인했어요",
   "account.login.checkInboxTitle": "받은편지함을 확인해 주세요",
   "account.login.signInTitle": "OpenBot에 로그인",
+  "account.login.continueWithoutAccount": "계정 없이 계속",
   "account.login.connectingDescription": "계정 서비스를 시작하는 중이에요. 잠시만 기다려 주세요.",
   "account.login.unavailableDescription": "지금은 OpenBot이 계정 서비스에 연결할 수 없어요.",
   "account.login.signInDescription": "이메일로 로그인하거나 계정을 만들어 보세요. 일회용 코드를 보내 드려요.",

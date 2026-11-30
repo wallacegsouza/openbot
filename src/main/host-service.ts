@@ -2127,7 +2127,13 @@ export class HostService extends EventEmitter<HostEvents> {
   }
 
   #currentAgentReaderId(): string {
-    const accountReaderId = `local-user:${this.#options.getSignedInUser().id}`;
+    let accountReaderId: string;
+    try {
+      accountReaderId = `local-user:${this.#options.getSignedInUser().id}`;
+    } catch {
+      this.#adoptedReaderKey = null;
+      return SIGNED_OUT_CHANNEL_MEMBER_ID;
+    }
     const memberId = this.#findCurrentMemberId();
     this.#adoptReadsOnce(accountReaderId, memberId);
     return memberId ?? accountReaderId;
@@ -2138,9 +2144,11 @@ export class HostService extends EventEmitter<HostEvents> {
     if (this.#adoptedReaderKey === readerKey) return;
     this.#adoptedReaderKey = null;
     if (!memberId) {
+      this.#options.agents.adoptConversationReads(SIGNED_OUT_CHANNEL_MEMBER_ID, accountReaderId);
       this.#options.channels?.store.adoptReads(SIGNED_OUT_CHANNEL_MEMBER_ID, accountReaderId);
     } else {
       this.#options.agents.adoptConversationReads(accountReaderId, memberId);
+      this.#options.agents.adoptConversationReads(SIGNED_OUT_CHANNEL_MEMBER_ID, memberId);
       this.#options.channels?.store.adoptReads(accountReaderId, memberId);
       this.#options.channels?.store.adoptReads(SIGNED_OUT_CHANNEL_MEMBER_ID, memberId);
     }

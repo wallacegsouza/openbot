@@ -32,6 +32,7 @@ import type { CentralAuthOperationError } from "./central-auth-effects";
 import type { SkillMarketplaceFailure } from "./skill-marketplace-service";
 
 interface AgentMarketplaceAuth {
+  requestPublic<T>(path: string, decoder: (value: unknown) => T): Effect.Effect<T, CentralAuthOperationError>;
   requestAuthorized<T>(
     path: string,
     init: RequestInit,
@@ -109,7 +110,7 @@ export class AgentMarketplaceService {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<MarketplaceAgentPage, AgentMarketplaceFailure> {
       const params = marketplaceQueryParams(query);
       const page = yield* this.auth
-        .requestAuthorized(`/v1/marketplace/agents/?${params}`, { method: "GET" }, decodeMarketplaceAgentPage)
+        .requestPublic(`/v1/marketplace/agents/?${params}`, decodeMarketplaceAgentPage)
         .pipe(toAgentMarketplaceFailure);
       return { ...page, agents: page.agents.map((agent) => this.withAbsoluteAvatar(agent)) };
     });
@@ -118,11 +119,7 @@ export class AgentMarketplaceService {
   get(listingId: string): Effect.Effect<MarketplaceAgentDetail, AgentMarketplaceFailure> {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<MarketplaceAgentDetail, AgentMarketplaceFailure> {
       const detail = yield* this.auth
-        .requestAuthorized(
-          `/v1/marketplace/agents/${encodeURIComponent(listingId)}`,
-          { method: "GET" },
-          decodeMarketplaceAgentDetail,
-        )
+        .requestPublic(`/v1/marketplace/agents/${encodeURIComponent(listingId)}`, decodeMarketplaceAgentDetail)
         .pipe(toAgentMarketplaceFailure);
       return this.withAbsoluteAvatar(detail);
     });
@@ -131,11 +128,7 @@ export class AgentMarketplaceService {
   getListing(agentId: string): Effect.Effect<MarketplaceAgentDetail, AgentMarketplaceFailure> {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<MarketplaceAgentDetail, AgentMarketplaceFailure> {
       const detail = yield* this.auth
-        .requestAuthorized(
-          `/v1/marketplace/agents/${encodeURIComponent(agentId)}/listing`,
-          { method: "GET" },
-          decodeMarketplaceAgentDetail,
-        )
+        .requestPublic(`/v1/marketplace/agents/${encodeURIComponent(agentId)}/listing`, decodeMarketplaceAgentDetail)
         .pipe(toAgentMarketplaceFailure);
       return this.withAbsoluteAvatar(detail);
     });

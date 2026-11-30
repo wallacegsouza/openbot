@@ -67,6 +67,7 @@ export const messages = {
   "account.login.signedInTitle": "サインインしました",
   "account.login.checkInboxTitle": "受信トレイを確認してください",
   "account.login.signInTitle": "OpenBot にサインイン",
+  "account.login.continueWithoutAccount": "アカウントなしで続ける",
   "account.login.connectingDescription": "アカウントサービスを起動しています。通常はすぐに完了します。",
   "account.login.unavailableDescription": "OpenBot は現在アカウントサービスに接続できません。",
   "account.login.signInDescription":

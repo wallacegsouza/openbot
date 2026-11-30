@@ -67,6 +67,7 @@ export const messages = {
   "account.login.signedInTitle": "Oturum açtınız",
   "account.login.checkInboxTitle": "Gelen kutunuzu kontrol edin",
   "account.login.signInTitle": "OpenBot'ta oturum açın",
+  "account.login.continueWithoutAccount": "Hesap olmadan devam et",
   "account.login.connectingDescription": "Hesap hizmeti başlatılıyor. Bu genellikle kısa sürer.",
   "account.login.unavailableDescription": "OpenBot şu anda hesap hizmetine ulaşamıyor.",
   "account.login.signInDescription":

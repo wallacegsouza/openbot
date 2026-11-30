@@ -322,6 +322,11 @@ bun run codex:doctor
 bun run dev
 ```
 
+On the desktop sign-in screen, choose **Continue without an account** to use the workspace on this
+computer. The choice stays after a restart. You still need credentials for your AI provider.
+To sign in later, open Settings > Profile. Joining servers and connecting a phone require an OpenBot account.
+The browser and mobile clients require an account to connect to a server.
+
 `codex:doctor` checks the CLI version, App Server handshake, and ChatGPT login without starting a
 model turn. `bun run cua-driver:doctor` reports the Computer Use driver separately.
 
@@ -713,8 +718,9 @@ version and changelog. After review, commit, preflight, and tag the release; pus
 signed and notarized macOS ARM64 and x64 release, a signed Windows x64 release, and unsigned Linux x64
 and arm64 AppImages in GitHub Actions. After the release is published, the workflow pushes the Docker
 image to `ghcr.io/nightly-labs/openbot`.
-Installed builds check GitHub Releases for updates and expose download/restart controls in the account
-popover. Release signing secrets and the complete procedure are documented in
+Desktop application updates are disabled in this checkout, including packaged builds in `dist` and
+database recovery. Update the source code and build the application again to install changes.
+Release signing secrets and the complete procedure are documented in
 [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Contributing

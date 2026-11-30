@@ -78,7 +78,7 @@ import {
 } from "./message-delete-access";
 import { trackUsageLimitShown, usageLimitAskFrom } from "./usage-limit-ask";
 
-export function WorkspaceConversation(props: { account: () => CentralAuthUser }) {
+export function WorkspaceConversation(props: { account: () => CentralAuthUser | null }) {
   const scopeIsCurrent = createScopeGuard();
   const serverScope = useServerScope();
   const platform = usePlatform();
@@ -572,8 +572,8 @@ export function WorkspaceConversation(props: { account: () => CentralAuthUser })
         server={activeServer()}
         responseStyle={responseStyle()}
         presence={teamPresence()}
-        currentUserEmail={props.account().email}
-        currentUserChatColor={props.account().chatColor}
+        currentUserEmail={props.account()?.email ?? ""}
+        currentUserChatColor={props.account()?.chatColor}
         isOwnSender={isOwnSender}
         browserEnabled={
           !platform.landingPreview && !platform.chatWindow && activeServerSupportsCapability("browser-control")

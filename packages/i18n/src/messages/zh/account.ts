@@ -67,6 +67,7 @@ export const messages = {
   "account.login.signedInTitle": "已登录",
   "account.login.checkInboxTitle": "请查收邮件",
   "account.login.signInTitle": "登录 OpenBot",
+  "account.login.continueWithoutAccount": "不登录，继续使用",
   "account.login.connectingDescription": "正在启动账号服务，通常只需片刻。",
   "account.login.unavailableDescription": "OpenBot 目前无法连接账号服务。",
   "account.login.signInDescription": "用邮箱登录或创建账号，我们会给你发送一次性验证码。",

@@ -34,7 +34,7 @@ import { ChannelErrorNotice } from "./ChannelConversationParts";
 import { createChannelConversation } from "./channel-conversation";
 import { useChannels } from "./channels-context";
 
-export function WorkspaceChannelConversation(props: { account: () => CentralAuthUser }) {
+export function WorkspaceChannelConversation(props: { account: () => CentralAuthUser | null }) {
   const channels = useChannels();
   return (
     <Show when={channels.state.selectedId} keyed>
@@ -43,7 +43,7 @@ export function WorkspaceChannelConversation(props: { account: () => CentralAuth
   );
 }
 
-function DesktopChannelConversation(props: { channelId: string; account: () => CentralAuthUser }) {
+function DesktopChannelConversation(props: { channelId: string; account: () => CentralAuthUser | null }) {
   const channels = useChannels();
   const platform = usePlatform();
   const scope = useServerScope();
@@ -159,8 +159,8 @@ function DesktopChannelConversation(props: { channelId: string; account: () => C
       server={activeServer()}
       responseStyle={responseStyle()}
       presence={teamPresence()}
-      currentUserEmail={props.account().email}
-      currentUserChatColor={props.account().chatColor}
+      currentUserEmail={props.account()?.email ?? ""}
+      currentUserChatColor={props.account()?.chatColor}
       isOwnSender={isOwnSender}
       browserEnabled={!platform.landingPreview && activeServerSupportsCapability("browser-control")}
       openLinksInBrowser={generalSettings().externalLinkTarget.kind === "openbot"}

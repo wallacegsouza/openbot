@@ -379,6 +379,10 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     return new URL(path, this.#options.apiUrl).toString();
   }
 
+  requestPublic<T>(path: string, decoder: (value: unknown) => T): Effect.Effect<T, CentralAuthOperationError> {
+    return this.#owned(this.#requestEffect(path, { method: "GET" }, decoder));
+  }
+
   requestAuthorized<T>(
     path: string,
     init: RequestInit,

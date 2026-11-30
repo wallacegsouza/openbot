@@ -66,10 +66,13 @@ export function AppAccessGate() {
   const [splashOpen, setSplashOpen] = createSignal(false);
   const splashMoving = () => splashShown() && !splashOpen();
   const [workspaceReady, setWorkspaceReady] = createSignal(false);
+  const workspaceAccess = () => !!auth.visibleSignedInAccount() || auth.localAccess();
   const workspaceShown = () =>
-    !!auth.visibleSignedInAccount() && (setup.setupState()?.completed === true || !scope.connection.hasContent);
+    workspaceAccess() && (setup.setupState()?.completed === true || !scope.connection.hasContent);
   const splashReady = () =>
-    started() && auth.centralAuth().status !== "loading" && (!workspaceShown() || workspaceReady() || updateRequired());
+    started() &&
+    (updateRequired() ||
+      ((auth.localAccess() || auth.centralAuth().status !== "loading") && (!workspaceShown() || workspaceReady())));
   const languageStep = createLanguageStep();
   const languageStepShown = () =>
     !languageStep.done() && (languageStep.reopened() || auth.centralAuth().status === "signed_out");
@@ -99,7 +102,7 @@ export function AppAccessGate() {
       </Show>
       <Show when={started() && !updateRequired()}>
         <Show
-          when={auth.visibleSignedInAccount()}
+          when={workspaceAccess()}
           fallback={
             <Loading fallback={<LoadingScreen />}>
               <Show
@@ -114,6 +117,7 @@ export function AppAccessGate() {
                     inviteField
                     onReset={auth.logoutCentralAccount}
                     onOpenCompanySignIn={auth.openCompanySignIn}
+                    onContinueWithoutAccount={auth.continueWithoutAccount}
                     language={i18n.locale()}
                     onChangeLanguage={languageStep.reopen}
                   />
@@ -128,73 +132,71 @@ export function AppAccessGate() {
             </Loading>
           }
         >
-          {(account) => (
-            <Show
-              when={setup.setupState()?.completed}
-              fallback={
-                <Show
-                  when={scope.connection.hasContent}
-                  fallback={
-                    <WorkspaceShell
-                      account={account}
-                      behindSplash={splashMoving}
-                      onStartupReady={() => setWorkspaceReady(true)}
-                    />
-                  }
-                >
-                  <Show when={!setup.setupReadFailed()} fallback={<SetupReadError />}>
-                    <Show
-                      when={setup.pendingInviteUrl().trim()}
-                      fallback={
-                        <Loading fallback={<LoadingScreen />}>
-                          <FirstRunFlow
-                            {...setupProviders}
-                            state={
-                              setup.setupState() ?? { completed: false, preferredProvider: null, preferredModel: null }
-                            }
-                            platform={platform.appInfo()?.platform ?? "darwin"}
-                            onSave={setup.saveSetup}
-                            onAnalyticsChoice={(enabled, chosen) =>
-                              settings.updateGeneralSettings(
-                                { ...settings.generalSettings(), productAnalytics: enabled },
-                                { analyticsChosen: chosen },
-                              )
-                            }
-                            onProviderStepShown={detection.scanOnce}
-                            logoVariant={platform.appInfo()?.variant ?? "production"}
-                            existingServers={accountServers()}
-                            onOpenServer={openServerDuringSetup}
-                          />
-                        </Loading>
-                      }
-                    >
+          <Show
+            when={setup.setupState()?.completed}
+            fallback={
+              <Show
+                when={scope.connection.hasContent}
+                fallback={
+                  <WorkspaceShell
+                    account={auth.signedInAccount}
+                    behindSplash={splashMoving}
+                    onStartupReady={() => setWorkspaceReady(true)}
+                  />
+                }
+              >
+                <Show when={!setup.setupReadFailed()} fallback={<SetupReadError />}>
+                  <Show
+                    when={auth.signedInAccount() && setup.pendingInviteUrl().trim()}
+                    fallback={
                       <Loading fallback={<LoadingScreen />}>
-                        <InitialSetup
+                        <FirstRunFlow
                           {...setupProviders}
                           state={
                             setup.setupState() ?? { completed: false, preferredProvider: null, preferredModel: null }
                           }
                           platform={platform.appInfo()?.platform ?? "darwin"}
-                          accountEmail={account().email}
-                          inviteUrl={setup.pendingInviteUrl()}
                           onSave={setup.saveSetup}
-                          onPreviewInvite={setup.previewInvite}
-                          onJoinRemote={joinRemoteDuringSetup}
-                          onLogout={auth.logoutCentralAccount}
+                          onAnalyticsChoice={(enabled, chosen) =>
+                            settings.updateGeneralSettings(
+                              { ...settings.generalSettings(), productAnalytics: enabled },
+                              { analyticsChosen: chosen },
+                            )
+                          }
+                          onProviderStepShown={detection.scanOnce}
+                          logoVariant={platform.appInfo()?.variant ?? "production"}
+                          existingServers={accountServers()}
+                          onOpenServer={openServerDuringSetup}
                         />
                       </Loading>
-                    </Show>
+                    }
+                  >
+                    <Loading fallback={<LoadingScreen />}>
+                      <InitialSetup
+                        {...setupProviders}
+                        state={
+                          setup.setupState() ?? { completed: false, preferredProvider: null, preferredModel: null }
+                        }
+                        platform={platform.appInfo()?.platform ?? "darwin"}
+                        accountEmail={auth.signedInAccount()?.email ?? ""}
+                        inviteUrl={setup.pendingInviteUrl()}
+                        onSave={setup.saveSetup}
+                        onPreviewInvite={setup.previewInvite}
+                        onJoinRemote={joinRemoteDuringSetup}
+                        onLogout={auth.logoutCentralAccount}
+                      />
+                    </Loading>
                   </Show>
                 </Show>
-              }
-            >
-              <WorkspaceShell
-                account={account}
-                behindSplash={splashMoving}
-                onStartupReady={() => setWorkspaceReady(true)}
-              />
-            </Show>
-          )}
+              </Show>
+            }
+          >
+            <WorkspaceShell
+              account={auth.signedInAccount}
+              behindSplash={splashMoving}
+              onStartupReady={() => setWorkspaceReady(true)}
+            />
+          </Show>
         </Show>
       </Show>
       <WhatsNewOverlay
@@ -202,7 +204,7 @@ export function AppAccessGate() {
           !platform.chatWindow &&
           !updateRequired() &&
           !splashShown() &&
-          !!auth.visibleSignedInAccount() &&
+          workspaceAccess() &&
           (setup.setupState()?.completed === true || !scope.connection.hasContent)
         }
       />

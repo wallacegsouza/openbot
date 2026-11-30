@@ -87,6 +87,7 @@ const storyAgentDock = {
 
 function SettingsModalStory(props: {
   initialOpen: boolean;
+  signedOut?: boolean;
   hostedServers?: boolean;
   hostedServersDelayMs?: number;
   initialTab?: SettingsTab;
@@ -226,7 +227,8 @@ function SettingsModalStory(props: {
                 const { scheduledRestart: _cancelled, ...rest } = updateStatus();
                 setUpdateStatus(rest);
               }}
-              account={account()}
+              account={props.signedOut ? null : account()}
+              onSignIn={() => setOpen(false)}
               onUpdateAccountName={updateAccountName}
               onUpdateAccountAvatar={updateAccountAvatar}
               onSetChatColor={async (chatColor) => {
@@ -315,6 +317,10 @@ export const Open: Story = {
 export const Narrow: Story = {
   render: () => <SettingsModalStory initialOpen />,
   parameters: { viewport: { defaultViewport: "settingsNarrow" } },
+};
+
+export const LocalProfile: Story = {
+  render: () => <SettingsModalStory initialOpen initialTab="profile" signedOut />,
 };
 
 export const Profile: Story = {

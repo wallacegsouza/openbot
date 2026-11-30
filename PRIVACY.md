@@ -3,6 +3,8 @@
 OpenBot is local-first, but it is not offline-only. Agent workspaces, conversations, attachments,
 browser data, and team data stay on the computer that runs OpenBot. The one exception is the
 encrypted copy that the signed-in mobile app keeps of what it shows (see the mobile section below).
+The desktop can open the local workspace without an OpenBot account. Choose **Continue without an
+account** on the sign-in screen. This choice is saved on this computer. Remote access requires an account.
 The optional OpenBot account
 service stores the minimum central data needed for email sign-in, account avatars, remote host
 configuration, memberships, invitations, ownership transfers, logical sessions, and the account's

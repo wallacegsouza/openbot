@@ -7,6 +7,8 @@ import { createOpenBotLogger } from "@openbot/logging";
 import { Effect } from "effect";
 import type { ProgressInfo, UpdateInfo } from "electron-updater";
 import {
+  createDisabledUpdateAdapter,
+  loadElectronUpdater,
   type UpdateAdapter,
   type UpdateCancellationToken,
   type UpdateCheckOutcome,
@@ -198,6 +200,28 @@ const record = (name: string, status: UpdateStatus) => steps.push({ name, status
   });
   assert.equal(updater.downloads.length, 0, "the late check result starts no download");
   record("a late check result does not replace the host state", service.getStatus());
+  await Effect.runPromise(service.stop());
+}
+
+{
+  const adapter = await loadElectronUpdater();
+  assert.equal(adapter, null, "desktop builds do not load the release updater");
+  let installs = 0;
+  const service = new UpdateService(adapter ?? createDisabledUpdateAdapter(), {
+    currentVersion: CURRENT,
+    enabled: adapter !== null,
+    autoDownload: true,
+    beforeInstall: async () => {
+      installs += 1;
+    },
+  });
+  service.start();
+  service.resume();
+  assert.equal((await Effect.runPromise(service.checkForUpdates())).phase, "unsupported");
+  assert.equal((await Effect.runPromise(service.downloadUpdate())).phase, "unsupported");
+  await assert.rejects(Effect.runPromise(service.installUpdate()));
+  assert.equal(installs, 0, "saved automatic update settings cannot install a release");
+  record("desktop release updates stay disabled with automatic downloads selected", service.getStatus());
   await Effect.runPromise(service.stop());
 }
 

@@ -46,6 +46,17 @@ export const FromInviteLink: Story = {
   args: { initialInviteCode: "b5c9ygn2" },
 };
 
+export const LocalAccess: Story = {
+  args: { onContinueWithoutAccount: fn() },
+};
+
+export const LocalAccessWhenUnavailable: Story = {
+  args: {
+    onContinueWithoutAccount: fn(),
+    state: { status: "error", issue: { code: "auth_unavailable", message: "Could not load your account." } },
+  },
+};
+
 export const Interactive: Story = {
   render: (storyArgs) => {
     const [state, setState] = createSignal<CentralAuthState>({ status: "signed_out" });

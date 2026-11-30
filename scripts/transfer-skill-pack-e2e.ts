@@ -63,6 +63,10 @@ const detail: MarketplaceSkillDetail = {
 };
 
 class CatalogAuth extends CentralAuthManager {
+  override requestPublic<T>(path: string, decode: (value: unknown) => T) {
+    return this.requestAuthorized(path, { method: "GET" }, decode);
+  }
+
   override requestAuthorized<T>(
     path: string,
     init: RequestInit,

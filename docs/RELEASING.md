@@ -6,7 +6,9 @@ builds uploaded to Google Play, see
 [the Google Play release guide](../apps/mobile/README.md#github-actions-google-play-release).
 The mobile workflows are separate from the desktop tag release described below.
 
-OpenBot updates are published through GitHub Releases and installed with `electron-updater`.
+OpenBot releases are published through GitHub Releases. This checkout disables the desktop
+`electron-updater` loader, including database recovery. To update a desktop build, update the source
+code and build the application again. Saved update settings cannot enable the desktop updater.
 macOS requires every auto-updatable build to be signed with a Developer ID Application certificate.
 The release workflow also notarizes and staples the macOS application before publishing it. A Windows
 x64 tag release is signed with Azure Artifact Signing (see [Windows signing](#windows-signing)). Linux

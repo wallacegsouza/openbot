@@ -178,6 +178,10 @@ export class LocalServerMarketplace {
     return this.#resolveApiUrl(path);
   }
 
+  requestPublic<T>(path: string, decoder: (value: unknown) => T): Effect.Effect<T, CentralAuthOperationError> {
+    return this.requestAuthorized(path, { method: "GET" }, decoder);
+  }
+
   requestAuthorized<T>(
     path: string,
     init: RequestInit,

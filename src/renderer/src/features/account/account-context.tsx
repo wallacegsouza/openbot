@@ -17,6 +17,16 @@ type MobileConnectAction = DesktopAnalyticsProperties<"mobile_connect_action">["
 
 const AUTH_SUCCESS_HOLD_MS = 600;
 
+const LOCAL_ACCESS_STORAGE_KEY = "openbot:local-access";
+
+function readLocalAccess(): boolean {
+  try {
+    return window.localStorage.getItem(LOCAL_ACCESS_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
 function authFailureCode(value: string | undefined): string {
   switch (value) {
     case "auth_api_error":
@@ -43,6 +53,15 @@ const Auth = createSimpleContext({
   init: () => {
     const [centralAuth, setCentralAuth] = createSignal<CentralAuthState>({ status: "loading" });
     const [authSuccessVisible, setAuthSuccessVisible] = createSignal(false);
+    const [localAccess, setLocalAccess] = createSignal(readLocalAccess());
+
+    function chooseLocalAccess(enabled: boolean): void {
+      setLocalAccess(enabled);
+      try {
+        if (enabled) window.localStorage.setItem(LOCAL_ACCESS_STORAGE_KEY, "true");
+        else window.localStorage.removeItem(LOCAL_ACCESS_STORAGE_KEY);
+      } catch {}
+    }
     const [accountUsageState, setAccountUsageState] = createStore<{
       targetKey: string | null;
       data: AccountUsage | null;
@@ -149,6 +168,7 @@ const Auth = createSimpleContext({
       const analytics = desktopAnalytics.scope();
       try {
         const state = await accountPort().auth.logout();
+        chooseLocalAccess(false);
         analytics.track("account_sign_out", { result: "succeeded" });
         applyCentralAuthState(state);
       } catch (error) {
@@ -275,6 +295,9 @@ const Auth = createSimpleContext({
       centralAuth,
       signedInAccount,
       visibleSignedInAccount,
+      localAccess,
+      continueWithoutAccount: () => chooseLocalAccess(true),
+      openAccountLogin: () => chooseLocalAccess(false),
       accountUsage,
       accountUsageRefreshRevision,
       accountUsageTargetKey,

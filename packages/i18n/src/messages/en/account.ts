@@ -66,6 +66,7 @@ export const messages = defineMessages("account", {
   "account.login.signedInTitle": "You’re signed in",
   "account.login.checkInboxTitle": "Check your inbox",
   "account.login.signInTitle": "Sign in to OpenBot",
+  "account.login.continueWithoutAccount": "Continue without an account",
   "account.login.connectingDescription": "Starting the account service. This usually takes a moment.",
   "account.login.unavailableDescription": "OpenBot can’t reach the account service right now.",
   "account.login.signInDescription": "Use your email to sign in or create an account. We’ll send you a one-time code.",

@@ -74,6 +74,7 @@ export const messages = {
   "account.login.signedInTitle": "سجّلت الدخول",
   "account.login.checkInboxTitle": "تحقّق من بريدك الوارد",
   "account.login.signInTitle": "تسجيل الدخول إلى OpenBot",
+  "account.login.continueWithoutAccount": "المتابعة بدون حساب",
   "account.login.connectingDescription": "جارٍ بدء خدمة الحساب. يستغرق هذا عادةً لحظة.",
   "account.login.unavailableDescription": "يتعذّر على OpenBot الوصول إلى خدمة الحساب الآن.",
   "account.login.signInDescription": "استخدم بريدك الإلكتروني لتسجيل الدخول أو إنشاء حساب. سنرسل إليك رمزًا لمرة واحدة.",

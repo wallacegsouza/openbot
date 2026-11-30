@@ -46,7 +46,7 @@ import { serversPort } from "./servers-port";
 const ServerScope = createSimpleContext({
   name: "Server scope",
   init: () => {
-    const { centralAuth } = useAuth();
+    const { centralAuth, localAccess } = useAuth();
     const { setupState } = useSetup();
     const { servers, activeServerId, initialServersReady, serverLoadRequest, serversLoaded } = useServers();
     const {
@@ -305,7 +305,7 @@ const ServerScope = createSimpleContext({
       const handleGlobalSearchShortcut = (event: KeyboardEvent) => {
         if (
           !matchesShortcut(event, "globalSearch") ||
-          centralAuth().status !== "signed_in" ||
+          (centralAuth().status !== "signed_in" && !localAccess()) ||
           setupState()?.completed !== true
         ) {
           return;

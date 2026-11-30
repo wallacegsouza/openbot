@@ -92,7 +92,10 @@ export class SkillMarketplaceService {
   );
 
   constructor(
-    private readonly auth: Pick<CentralAuthManager, "requestAuthorized" | "downloadAuthorized" | "resolveApiUrl">,
+    private readonly auth: Pick<
+      CentralAuthManager,
+      "requestPublic" | "requestAuthorized" | "downloadAuthorized" | "resolveApiUrl"
+    >,
     private readonly listAgents: () => AgentSummary[],
     private readonly refreshAgentRuntime: (agentId: string) => Effect.Effect<void, AgentLifecycleFailed> = () =>
       Effect.void,
@@ -111,7 +114,7 @@ export class SkillMarketplaceService {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<MarketplaceSkillPage, SkillMarketplaceFailure> {
       const params = marketplaceQueryParams(query);
       const page = yield* this.auth
-        .requestAuthorized(`/v1/skills/?${params}`, { method: "GET" }, decodeMarketplaceSkillPage)
+        .requestPublic(`/v1/skills/?${params}`, decodeMarketplaceSkillPage)
         .pipe(toSkillMarketplaceFailure);
       return {
         ...page,
@@ -131,7 +134,7 @@ export class SkillMarketplaceService {
       if (isGithubSkillId(skillId))
         return yield* new SkillMarketplaceFailure({ cause: new Error(sourceText("error.skill.notFound")) });
       const detail = yield* this.auth
-        .requestAuthorized(`/v1/skills/${encodeURIComponent(skillId)}`, { method: "GET" }, decodeMarketplaceSkillDetail)
+        .requestPublic(`/v1/skills/${encodeURIComponent(skillId)}`, decodeMarketplaceSkillDetail)
         .pipe(toSkillMarketplaceFailure);
       return {
         ...detail,
@@ -144,11 +147,7 @@ export class SkillMarketplaceService {
   getBySlug(slug: string): Effect.Effect<MarketplaceSkillDetail, SkillMarketplaceFailure> {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<MarketplaceSkillDetail, SkillMarketplaceFailure> {
       const detail = yield* this.auth
-        .requestAuthorized(
-          `/v1/skills/slug/${encodeURIComponent(slug)}`,
-          { method: "GET" },
-          decodeMarketplaceSkillDetail,
-        )
+        .requestPublic(`/v1/skills/slug/${encodeURIComponent(slug)}`, decodeMarketplaceSkillDetail)
         .pipe(toSkillMarketplaceFailure);
       return {
         ...detail,
